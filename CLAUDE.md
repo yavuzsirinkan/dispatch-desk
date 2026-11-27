@@ -10,6 +10,20 @@ Bu dosya, projeye yeni bir oturumda devam eden geliştirici (veya Claude) için 
 - Ana sayfa teknik ve sade kalmalı. Sahibinin adı yalnızca en altta küçük harfle geçer; kariyerinden söz edilmez.
 - Yeni içerikte kaynak gösterilir: mevzuat referansı (CAT.OP.MPA.181 gibi) ya da APA biçiminde akademik kaynak.
 
+## Çalışma tercihleri (kullanıcının belirttikleri)
+
+- **Önemli noktalarda dur ve konuş.** Bir faz bittiğinde ya da yön değişecekse durumu özetle, fikir sun ve onayını al. Kullanıcı "burada duralım, şunları araya alalım" dediğinde o işler yol haritasına eklenir.
+- **Hiçbir fikri atlama.** Konuşulup onaylanan geliştirme fikirleri, sırası değişse bile yol haritasından düşürülmez. Kullanıcının ifadesi: "diğer unsurları es geçmeni istemiyorum".
+- **Odak dispeçerlik.** Psikoloji bölümü genişletilmez; insan faktörleri yalnızca simülatörün içinde, operasyonel gerçekçiliğe hizmet ettiği kadar işlenir.
+- **Hedef LinkedIn'de proje olarak paylaşmak.** Paylaşmadan önce yayına hazırlık maddeleri (aşağıda) tamamlanır.
+- **Büyük işleri faz olarak ver.** İş bitince test et, GitHub'a yükle, KARARLAR.md'yi güncelle ve kısaca ne değiştiğini anlat.
+
+## Bekleyen kararlar
+
+- **İngilizce dil seçeneği:** önerildi, kullanıcı henüz karar vermedi. Önerilen zamanlama: yayına hazırlık aşamasında.
+- **README'deki emek ifadesi:** "Claude ile yapay zekâ destekli geliştirildi" satırı eklendi; kullanıcı değiştirmek isterse değiştirilecek.
+- **NOTAM kaynağı:** hangi servisin kullanılacağı araştırılacak (çoğu kayıt istiyor).
+
 ## Depo yapısı
 
 | Yol | İçerik |
