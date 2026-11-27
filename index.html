@@ -381,6 +381,7 @@ details.more{margin-top:26px;border-top:1px solid var(--line);padding-top:10px}d
 @media(max-width:600px){.hcols{grid-template-columns:1fr}.hrow{flex-wrap:wrap}.hspec th{white-space:normal;width:34%}}
 
 .ticket.real{border-color:var(--ok)}.ticket.real .stub{background:var(--okb)}.card.rwban{border-left:4px solid var(--ok);font-size:14.5px;line-height:1.5}
+.navapt{font-size:12.5px;line-height:1.6;margin:2px 0 8px;color:var(--mut)}.navapt .rwy{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:0 6px;margin:2px 2px 0 0;color:var(--ink)}
 /* yol haritası çekmecesi */
 .desk.study.mapopen .rail{display:block;position:fixed;left:0;top:0;bottom:0;width:min(380px,92vw);overflow-y:auto;z-index:40;border-right:1px solid var(--line);box-shadow:0 0 40px rgba(0,0,0,.25);padding:12px 10px 40px}
 .desk.study.mapopen::after{content:"";position:fixed;inset:0;background:rgba(10,14,18,.35);z-index:39}
@@ -477,7 +478,7 @@ const HOLD_TABLE=[58,60,62,64,66,68].map(t=>[t,Math.round(holdFF(t*1000))]);
    pist ucu: [ad, yön°(gerçek), [[tip, DH/MDH ft, RVR/VIS m], ...]]  tip: ILS3 (CAT III'e uygun ILS), ILS, RNP (LNAV), VOR */
 const DB={
  LTFM:['İstanbul',41.2753,28.7519,325,'A','LTBB',[['34L',343,[['ILS3',200,550]]],['16R',163,[['ILS3',200,550]]],['35R',353,[['ILS3',200,550]]],['17L',173,[['ILS3',200,550]]],['36',360,[['ILS',200,550]]],['18',180,[['ILS',200,550]]]]],
- LTFJ:['İstanbul Sabiha Gökçen',40.8986,29.3092,312,'A','LTBB',[['06',57,[['ILS3',200,550]]],['24',237,[['ILS',200,550]]]]],
+ LTFJ:['İstanbul Sabiha Gökçen',40.8986,29.3092,312,'A','LTBB',[['06L',57,[['ILS3',200,550]]],['24R',237,[['ILS',200,550]]]]],
  LTAI:['Antalya',36.8987,30.8005,177,'A','LTAA',[['36R',360,[['ILS',200,550]]],['18L',180,[['ILS',200,550]]],['36C',360,[['ILS3',200,550]]],['18C',180,[['ILS',200,550]]]]],
  LTBJ:['İzmir',38.2924,27.157,412,'A','LTBB',[['34L',343,[['ILS3',200,550]]],['16R',163,[['ILS',200,550]]]]],
  EDDM:['München',48.3538,11.7861,1487,'A','EDMM',[['26R',263,[['ILS3',200,550]]],['26L',263,[['ILS3',200,550]]],['08L',83,[['ILS3',200,550]]],['08R',83,[['ILS3',200,550]]]]],
@@ -486,7 +487,7 @@ const DB={
  LOWS:['Salzburg',47.7933,13.0043,1411,'C','LOVV',[['15',150,[['ILS',330,1200]]],['33',330,[['RNP',600,2000]]]]],
  LKPR:['Praha',50.1008,14.26,1247,'A','LKAA',[['24',243,[['ILS3',200,550]]],['06',63,[['ILS',200,550]]],['30',303,[['ILS',200,550]]],['12',123,[['RNP',450,1500]]]]],
  EDDF:['Frankfurt',50.0333,8.5706,364,'A','EDGG',[['25L',249,[['ILS3',200,550]]],['25C',249,[['ILS3',200,550]]],['07R',69,[['ILS3',200,550]]],['07C',69,[['ILS3',200,550]]]]],
- EDDK:['Köln/Bonn',50.8659,7.1427,302,'A','EDGG',[['14L',135,[['ILS3',200,550]]],['32R',315,[['ILS',200,550],['RNP',430,1500]]],['24',243,[['ILS',200,550]]],['06',63,[['RNP',450,1500]]]]],
+ EDDK:['Köln/Bonn',50.8659,7.1427,302,'A','EDGG',[['13L',134,[['ILS3',200,550]]],['31R',314,[['ILS',200,550],['RNP',430,1500]]],['24',243,[['ILS',200,550]]],['06',63,[['RNP',450,1500]]]]],
  EDDL:['Düsseldorf',51.2895,6.7668,147,'A','EDGG',[['23L',232,[['ILS3',200,550]]],['23R',232,[['ILS',200,550]]],['05R',52,[['ILS3',200,550]]],['05L',52,[['ILS',200,550],['RNP',420,1500]]]]],
  LFPG:['Paris CDG',49.0097,2.5479,392,'A','LFFF',[['26L',266,[['ILS3',200,550]]],['27R',266,[['ILS3',200,550]]],['08L',86,[['ILS3',200,550]]],['09R',86,[['ILS3',200,550]]]]],
  LFPO:['Paris Orly',48.7233,2.3794,291,'A','LFFF',[['06',62,[['ILS3',200,550]]],['24',242,[['ILS',200,550],['RNP',440,1500]]],['25',252,[['ILS3',200,550]]],['07',72,[['RNP',450,1500]]]]],
@@ -500,27 +501,27 @@ const DB={
  LIRA:['Roma Ciampino',41.7994,12.5949,427,'A','LIRR',[['15',150,[['ILS',200,550],['RNP',520,1600]]],['33',330,[['RNP',520,1600]]]]],
  LIRN:['Napoli',40.886,14.2908,294,'A','LIRR',[['24',240,[['ILS',250,800],['RNP',560,1800]]],['06',60,[['VOR',700,2400]]]]],
  LIPE:['Bologna',44.5354,11.2887,123,'A','LIPP',[['12',120,[['ILS3',200,550]]],['30',300,[['RNP',450,1500]]]]],
- LIRP:['Pisa',43.6839,10.3927,6,'A','LIRR',[['04R',40,[['ILS',200,550],['RNP',430,1500]]],['22L',220,[['VOR',500,1800]]]]],
+ LIRP:['Pisa',43.6839,10.3927,6,'A','LIRR',[['03R',33,[['ILS',200,550],['RNP',430,1500]]],['21L',213,[['VOR',500,1800]]]]],
  LGAV:['Atina',37.9364,23.9445,308,'A','LGGG',[['03L',35,[['ILS',200,550]]],['03R',35,[['ILS',200,550]]],['21L',215,[['ILS',200,550]]],['21R',215,[['ILS',200,550]]]]],
  LGTS:['Selanik',40.5197,22.9709,22,'A','LGGG',[['16',160,[['ILS',200,550],['RNP',450,1500]]],['10',100,[['ILS',200,550]]],['28',280,[['RNP',480,1500]]],['34',340,[['VOR',600,2200]]]]],
  LGIR:['Heraklion',35.3397,25.1803,115,'B','LGGG',[['27',270,[['ILS',290,900],['RNP',520,1700]]],['09',90,[['VOR',650,2400]]]]],
- LGRP:['Rodos',36.4054,28.0862,17,'A','LGGG',[['07',69,[['ILS',200,550],['RNP',430,1500]]],['25',249,[['VOR',560,2000]]]]],
+ LGRP:['Rodos',36.4054,28.0862,17,'A','LGGG',[['06',64,[['ILS',200,550],['RNP',430,1500]]],['24',244,[['VOR',560,2000]]]]],
  LBSF:['Sofya',42.6952,23.4062,1742,'A','LBSR',[['27',270,[['ILS',200,550]]],['09',90,[['ILS',200,550]]]]],
  LBBG:['Burgaz',42.5696,27.5152,135,'A','LBSR',[['22',220,[['ILS',200,550]]],['04',40,[['RNP',450,1500]]]]],
- LYBE:['Belgrad',44.8184,20.3091,335,'A','LYBA',[['30',300,[['ILS3',200,550]]],['12',120,[['ILS',200,550]]]]],
+ LYBE:['Belgrad',44.8184,20.3091,335,'A','LYBA',[['30R',300,[['ILS3',200,550]]],['12L',120,[['ILS',200,550]]]]],
  LROP:['Bükreş',44.5711,26.085,314,'A','LRBB',[['08R',80,[['ILS3',200,550]]],['26L',260,[['ILS',200,550]]]]],
  LHBP:['Budapeşte',47.4298,19.2611,495,'A','LHCC',[['31R',310,[['ILS3',200,550]]],['13L',130,[['ILS',200,550]]]]],
  LDZA:['Zagreb',45.7429,16.0688,353,'A','LDZO',[['04',40,[['ILS',200,550]]],['22',220,[['ILS',200,550]]]]],
  LOWW:['Viyana',48.1103,16.5697,600,'A','LOVV',[['29',290,[['ILS3',200,550]]],['11',110,[['ILS',200,550]]],['34',340,[['ILS3',200,550]]],['16',160,[['ILS',200,550]]]]],
  LJLJ:['Ljubljana',46.2237,14.4576,1273,'A','LJLA',[['30',300,[['ILS',200,550]]],['12',120,[['ILS',200,550]]]]],
  LWSK:['Üsküp',41.9616,21.6214,781,'A','LWSS',[['34',340,[['ILS',200,550]]],['16',160,[['VOR',650,2400]]]]],
- LQSA:['Saraybosna',43.8246,18.3315,1708,'C','LQSB',[['12',120,[['ILS',380,1200]]],['30',300,[['VOR',900,3000]]]]],
- LATI:['Tiran',41.4147,19.7206,126,'A','LAAA',[['36',360,[['ILS',200,550]]],['18',180,[['VOR',600,2200]]]]],
+ LQSA:['Saraybosna',43.8246,18.3315,1708,'C','LQSB',[['11',115,[['ILS',380,1200]]],['29',295,[['VOR',900,3000]]]]],
+ LATI:['Tiran',41.4147,19.7206,126,'A','LAAA',[['35',350,[['ILS',200,550]]],['17',170,[['VOR',600,2200]]]]],
  LIMC:['Milano Malpensa',45.63,8.7231,768,'A','LIMM',[['35L',350,[['ILS3',200,550]]],['17R',170,[['ILS',200,550]]]]],
  LIPZ:['Venedik',45.5053,12.3519,7,'A','LIPP',[['04R',40,[['ILS3',200,550]]],['22L',220,[['ILS',200,550]]]]],
  LSZH:['Zürih',47.4647,8.5492,1416,'A','LSAS',[['14',140,[['ILS3',200,550]]],['34',340,[['ILS',200,550]]],['28',280,[['ILS',200,550]]]]],
  LGKV:['Kavala',40.9133,24.6192,18,'A','LGGG',[['05',50,[['VOR',560,2000]]],['23',230,[['ILS',200,550]]]]],
- LTBA:['İstanbul Atatürk',40.9769,28.8146,163,'A','LTBB',[['35L',353,[['ILS',200,550]]],['17R',173,[['ILS',200,550]]],['05',53,[['ILS',200,550]]]]],
+ LTBA:['İstanbul Atatürk',40.9769,28.8146,163,'A','LTBB',[['05',53,[['ILS',200,550]]],['23',233,[['RNP',430,1500]]]]],
  LTAC:['Ankara',40.1281,32.9951,3125,'A','LTAA',[['03R',30,[['ILS3',200,550]]],['21L',210,[['ILS',200,550]]]]],
  LTBS:['Dalaman',36.7131,28.7925,20,'A','LTBB',[['01',10,[['ILS',200,550]]],['19',190,[['VOR',650,2400]]]]],
 };
@@ -4471,6 +4472,7 @@ function drawMap(o){o=o||{fig:'map',svg:'mapsvg',route:S.route,alt:S.alt};const 
   let g=`<defs><pattern id="hat${o.svg}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="${c('--bad')}" stroke-width="2" opacity=".45"/></pattern></defs>`;
   const step=(B.lo1-B.lo0)>14?4:2;for(let lo=Math.ceil(B.lo0/step)*step;lo<=B.lo1;lo+=step){const [x1,y1]=P(B.la1,lo),[x2,y2]=P(B.la0,lo);g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c('--grid')}"/><text x="${x2+3}" y="${H-6}" font-size="10" fill="${c('--mut')}" font-family="${MF}">${lo}°E</text>`;}
   for(let la=Math.ceil(B.la0/2)*2;la<=B.la1;la+=2){const [x1,y1]=P(la,B.lo0),[x2,y2]=P(la,B.lo1);g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c('--grid')}"/><text x="5" y="${y1-3}" font-size="10" fill="${c('--mut')}" font-family="${MF}">${la}°N</text>`;}
+  g+=navLayer(P,B,c,W,o);
   if(SC.sigmet){const poly=SC.sigmet.poly.map(p=>P(p[0],p[1]).join(',')).join(' ');const [sx,sy]=P(SC.sigmet.poly[0][0],SC.sigmet.poly[0][1]);
     g+=`<polygon points="${poly}" fill="url(#hat${o.svg})" stroke="${c('--bad')}" stroke-width="1.5"/><text x="${sx+2}" y="${sy-6}" font-size="11" font-weight="600" fill="${c('--bad')}" font-family="${MF}">${SC.sigmet.kind==='TS'?'EMBD TS · TOP FL'+SC.sigmet.top:'SEV TURB FL'+SC.sigmet.base+'–'+SC.sigmet.top}</text>`;}
   SC.cities.forEach(([n,la,lo])=>{const [x,y]=P(la,lo);g+=`<circle cx="${x}" cy="${y}" r="2.2" fill="${c('--mut')}" opacity=".6"/>${W>480?`<text x="${x+5}" y="${y+4}" font-size="10.5" font-family="IBM Plex Sans,system-ui,sans-serif" fill="${c('--mut')}">${n}</text>`:''}`;});
@@ -5087,6 +5089,28 @@ const rwBanner=()=>SC&&SC.kind==='real'?`<div class="card rwban"><span class="pi
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act=rwstart]');if(!b)return;e.stopPropagation();
  if(S&&!S.done&&b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='Devam eden görev silinecek. Emin misin?';return;}rwStart();},true);
 
+/* ================= FAZ 3 · GERÇEK SEYRÜSEFER VERİSİ (OurAirports + Natural Earth, data/navdata.json) ================= */
+let NAVD=null,NAVD_ERR=false;
+function navLoad(){if(NAVD||NAVD_ERR)return;if(!/github\.io$|^localhost$|^127\./.test(location.hostname)){NAVD_ERR=true;return;}try{fetch('data/navdata.json',{cache:'force-cache'}).then(r=>{if(!r.ok)throw 0;return r.json();}).then(d=>{NAVD=d;if(PR.mode==='sim'&&S&&(S.step===4||S.step===9))redraw();if(PR.mode==='sim'&&S&&(S.step===2||S.step===5))render();}).catch(()=>{NAVD_ERR=true;});}catch(e){NAVD_ERR=true;}}
+function navLayer(P,B,c,W,o){if(!NAVD)return '';const inB=(la,lo,p)=>la>=B.la0-p&&la<=B.la1+p&&lo>=B.lo0-p&&lo<=B.lo1+p;
+ const line=(arr,st)=>{let g='';arr.forEach(L=>{let pts=[];const flush=()=>{if(pts.length>1)g+=`<polyline points="${pts.join(' ')}" fill="none" ${st}/>`;pts=[];};
+  L.forEach(([lo,la])=>{if(inB(la,lo,1)){const [x,y]=P(la,lo);pts.push(x.toFixed(1)+','+y.toFixed(1));}else flush();});flush();});return g;};
+ let g=line(NAVD.coast,`stroke="${c('--mut')}" stroke-width="1" opacity=".55"`)+line(NAVD.border,`stroke="${c('--mut')}" stroke-width=".8" stroke-dasharray="4 3" opacity=".45"`);
+ const R=SC.routes[o.route||SC.def.route];const rp=R?R.pts.map(p=>[p[1],p[2]]):[];
+ const near=(la,lo)=>rp.some(([a,b])=>gc(a,b,la,lo)<45);
+ const apts=Object.values(SC.apts);const placed=[];
+ const vors=NAVD.nav.filter(n=>/VOR/.test(n[1])&&inB(n[3],n[4],0)&&near(n[3],n[4])&&!apts.some(a=>gc(a.lat,a.lon,n[3],n[4])<22));
+ vors.forEach(n=>{const [x,y]=P(n[3],n[4]);if(placed.some(([px,py])=>Math.abs(px-x)<74&&Math.abs(py-y)<14))return;if(placed.length>=18)return;placed.push([x,y]);
+  g+=`<g opacity=".8"><path d="M${x-4} ${y} L${x-2} ${y-3.5} L${x+2} ${y-3.5} L${x+4} ${y} L${x+2} ${y+3.5} L${x-2} ${y+3.5}Z" fill="none" stroke="${c('--blue')}" stroke-width="1.1"/><circle cx="${x}" cy="${y}" r=".9" fill="${c('--blue')}"/>${W>520?`<text x="${x+6}" y="${y-5}" font-size="9" font-family="IBM Plex Mono,monospace" fill="${c('--blue')}">${n[0]} ${(n[2]/1000).toFixed(2)}</text>`:''}</g>`;});
+ return g;}
+const ftm=ft=>Math.round(ft*0.3048).toLocaleString('tr-TR');
+const SURF={ASP:'asfalt',ASPH:'asfalt',CON:'beton',CONC:'beton',PEM:'asfalt'};
+function navAptCard(k){if(!NAVD||!NAVD.apt[k])return '';const a=NAVD.apt[k];
+ return `<div class="navapt"><span class="note">Gerçek meydan verisi (OurAirports):</span> <span class="mono">${a[1].toFixed(3)}N ${a[2].toFixed(3)}E · ${a[3]} ft</span> · ${a[6].map(r=>`<span class="mono rwy" title="${r[2].toLocaleString('tr-TR')} ft">${r[0]}/${r[1]} ${ftm(r[2])} m ${SURF[r[4]]||r[4].toLowerCase()}${r[5]?'':' · ışıksız'}</span>`).join(' ')}</div>`;}
+/* hava adımındaki meydan kartlarına gerçek pist bilgisi ekle */
+{const f2=R[2];R[2]=()=>{let h=f2();if(!NAVD)return h;return h.replace(/<div class="card wxcard"><div class="wxhead"><b>([A-Z]{4})<\/b>(.*?)<\/div>/g,(m,k,rest)=>m+navAptCard(k));};}
+navLoad();
+
 /* ================= ANA SAYFA (teknik) ================= */
 let HOME_PLAYED=false,HSTEP=0,HNF='Q';
 const HLIFE=[
@@ -5103,7 +5127,7 @@ const HROAD=[
  ['Faz 1','Planlama ve kural motoru','Yakıt, ağırlık, hava ve NOTAM kontrollerini mevzuat referanslı kurallara bağlayan ilk sürüm.','done'],
  ['Faz 2','Uçuş takibi ve akademi','Uçuş sırası karar noktaları, IROPS senaryoları ve temel dersler.','done'],
  ['Faz 2.5–2.8','Görev sistemi ve akademi','Rastgele görevler, kâğıt evrak ve imza, kaptan incelemesi; 67 derslik akademi, deneme sınavları, aralıklı tekrar; slot, görev süresi ve tankering kararları.','done'],
- ['Faz 3','Gerçek veri','Canlı METAR ve TAF ile gerçek havayla kurulan görevler devrede. Sırada gerçek NOTAM\'lar, meydan ve seyrüsefer verisi ve harita altlığı.','now'],
+ ['Faz 3','Gerçek veri','Canlı METAR ve TAF, gerçek havayla kurulan görevler, gerçek meydan ve pist verisi, VOR katmanı ve kıyı/sınır haritası devrede. Sırada gerçek NOTAM\'lar ve rota noktalarının gerçek seyrüsefer verisine bağlanması.','now'],
  ['Faz 4','Performans ve yükleme','Kalkış performansı, loadsheet ve ağırlık merkezi; operasyonel kararların ayrıntılı modellenmesi.','next'],
  ['Faz 5–6','Vardiya ve analitik','Aynı anda birden fazla uçuşun izlendiği vardiya modu, senaryo editörü ve karar süreleri analitiği.','next']];
 const HNOTAM=[
@@ -5114,7 +5138,7 @@ const HNOTAM=[
  ['E','E) RWY 08R/26L CLSD DUE MAINT.','Açık metin: 08R/26L pisti bakım nedeniyle kapalı. Dispeçer için sorular: Tek pistle kapasite düşecek mi, slot ya da bekleme beklenir mi, hangi yaklaşmalar kullanılabilir?']];
 function homeSpecs(){const q=L.reduce((a,l)=>a+(l.quiz?l.quiz.length:0),0);let nApt=47,nFir=24;try{nApt=Object.keys(DB).length;nFir=FIRS.length;}catch(e){}const t=x=>(x/1000).toFixed(1).replace('.',',');
  return [['Uçak modeli',`${AC.name}: DOW ${t(AC.DOW)} t, MZFW ${t(AC.MZFW)} t, MTOW ${t(AC.MTOW)} t, MLW ${t(AC.MLW)} t`],['Performans','FL280–FL370 için TAS, yakıt akışı, tırmanış ve alçalma tabloları; rüzgâr bileşenine göre yer hızı'],
-  ['Veritabanı',`${nApt} meydan, ${nFir} FIR, 3 üs (LTFM, LTFJ, LTAI)`],['Kural motoru','27 kontrol; her biri bir mevzuat ya da operasyon el kitabı referansıyla'],
+  ['Veritabanı',`Görevlerde ${nApt} meydan, ${nFir} FIR, 3 üs (LTFM, LTFJ, LTAI). Gerçek meydan, pist ve VOR/DME/NDB verisi OurAirports'tan, harita Natural Earth'ten; GitHub Actions ile haftalık güncellenir.`],['Kural motoru','27 kontrol; her biri bir mevzuat ya da operasyon el kitabı referansıyla'],
   ['Uçuş sırası olaylar','Düşük görüş (LVP), tıbbi acil, kabin basınç kaybı'],['Operasyonel kararlar','ATFM slotu (CTOT), ekip görev süresi (FDP), tankering'],
   ['Akademi',`${MODS.length} modül, ${L.length} ders, ${q} ders sorusu, ${typeof EN_BANK!=='undefined'?EN_BANK.length:99} İngilizce soru, ${GLOSS.length} terim, Leitner tipi aralıklı tekrar`],['Canlı veri','METAR ve TAF: NOAA Aviation Weather Center, Cloudflare Worker üzerinden. Gerçek havalı görevlerde TAF\'lar ayrıştırılıp kural motorunun hava modeline çevrilir.'],
   ['Kayıt','İlerleme tarayıcıda tutulur; sıkıştırılmış ve doğrulamalı yedek koduyla taşınır']];}
@@ -5183,7 +5207,7 @@ function homeHTML(){const s=HLIFE[HSTEP];
   <button data-act="mode" data-m="acad"><b>Akademi</b><span>Temelden ileri seviyeye ${L.length} ders, hesap atölyesi, SHGM formatına yakın deneme sınavları ve aralıklı tekrar.</span></button>
   <button data-act="mode" data-m="psy"><b>Havacılık psikolojisi</b><span>İş yükü, vardiya ve yorgunluk, stres, karar verme ve tükenmişlik üzerine kaynaklı yazılar.</span></button></div></section>
  <section class="hsec hroad"><h2>Yol haritası</h2><ol class="hphases">${HROAD.map(([n,t,d,s])=>`<li class="${s}"><span class="hdot" aria-hidden="true"></span><div><p class="hph"><b>${n}</b> ${t}${s==='now'?' <span class="pill p-warn">devam ediyor</span>':''}</p><p>${d}</p></div></li>`).join('')}</ol></section>
- <footer class="hfoot"><p>Eğitim amaçlıdır; gerçek uçuş planlamasında kullanılmaz. Lodos Hava Yolları ve görevlerdeki rota noktaları kurgusaldır. Gerçek hava verisi NOAA Aviation Weather Center'dan alınır.</p>
+ <footer class="hfoot"><p>Eğitim amaçlıdır; gerçek uçuş planlamasında kullanılmaz. Lodos Hava Yolları ve görevlerdeki rota noktaları kurgusaldır. Hava verisi: NOAA Aviation Weather Center. Meydan ve seyrüsefer verisi: OurAirports. Harita: Natural Earth.</p>
   <p class="hby"><a href="https://github.com/yavuzsirinkan/dispatch-desk" target="_blank" rel="noopener">GitHub</a> · Yavuz Selim Şirinkan</p></footer></div>`;}
 function homePlay(){if(HOME_PLAYED)return;HOME_PLAYED=true;const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;const am=document.querySelector('.hplane animateMotion');const pl=document.querySelector('.hplane');
  if(am&&!reduce){setTimeout(()=>{try{if(pl)pl.classList.add('fly');am.beginElement();}catch(e){}},1000);}else if(am){try{am.setAttribute('dur','0.001s');am.beginElement();if(pl)pl.classList.add('fly');}catch(e){}}
