@@ -58,3 +58,22 @@ Projenin neden bu hale geldiğinin kaydı. Yeni karar eklenirken en alta tarih, 
   Doğru girilmiş planlar iteratif hesaptaki 1 kg'lık yuvarlama farkıyla reddediliyordu.
 - **Kaynak kod depoya taşındı.**
   Önceden yalnızca derlenmiş dosya depodaydı; geliştirme tek bir sohbet oturumuna bağımlıydı.
+
+## 28 Kasım 2026
+
+- **Bekleyen üç karar verildi.**
+  - README'deki "Claude ile yapay zekâ destekli geliştirildi" ifadesi kalıyor.
+  - NOTAM için kayıt (API anahtarı) gerektiren bir servis kabul edildi. Öneri: anahtar tarayıcıya değil Worker'a konur.
+  - İngilizce dil seçeneği en son, yayına hazırlığın sonunda eklenecek.
+- **İnsan faktörleri, 2. kısım: kaptanla görüş ayrılığı (`capt.js`).**
+  - Görevlerin yaklaşık yarısında, plan kaptana sunulunca bir görüş ayrılığı çıkar. Plandaki gerçek bir zayıflıktan doğan eski "fix" talepleri önceliklidir.
+  - Üç tür var: ek yakıt talebi, daha sağlam bir alternat tercihi, yasal sınırın dışında talep (ERA'sız %3 contingency ya da minimaların altındaki yakın alternat).
+  - Kullanıcının eklemesi: dispeçer havayolu için en iyi yolu, kaptan uçağı güvenle uçurmak için en iyi yolu ister. Kartta bu yüzden "Havayolu açısından" ve "Uçuş emniyeti açısından" yan yana gösterilir (maliyet, posta kaybı / tehditler, marj).
+  - Kaptanın takdirindeki konularda ret sonucu değiştirmez (kaptan yine ekler), yalnızca puanı ve ilişkiyi düşürür. Gerekçe: CAT.GEN.MPA.105, son karar kaptanındır.
+  - Yasal sınır dışı talepte roller ters döner: ticari baskıyı kaptan taşır, emniyet hattını dispeçer tutar. Doğru yanıt PACE'in "Challenge" basamağı (Besco, 1994; Fischer ve Orasanu, 2000).
+  - Puan mevcut "Kaptan koordinasyonu" ölçeğine yazılır; toplam puandaki ağırlık değişmedi (%10).
+- **ACARS mesajlaşması.**
+  - Uçuş takibinde üç talep gelir: ekipten güncel hava, hub kontrolden hızlanma talebi (ticari), ekipten yakıt kontrolü.
+  - Yanıt serbest metinle değil, hazır uplink taslaklarından seçilerek verilir. Gerekçe: serbest metin doğru değerlendirilemez. Yanlış taslaklar gerçek hatalara dayanır: eski gözlem, yanlış meydan, FRF'i ya da alternate fuel'ı unutan hesap, sayısız "fuel OK".
+  - Puan uçuş takibi puanının içinde sayılır (her talep 10 puan, yanıt süresi çarpanı). Debriefte "ACARS iletişimi" başlığı altında gösterilir.
+  - Eğitim görevinde ACARS talepleri ve görüş ayrılığı yok; eğitim akışı değişmedi.

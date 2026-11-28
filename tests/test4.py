@@ -8,6 +8,16 @@ OUTD=Path(os.environ.get('DD_OUT','/tmp/dd-test')); OUTD.mkdir(parents=True,exis
 CHROME=os.environ.get('CHROME','/usr/bin/google-chrome')
 LAUNCH=dict(executable_path=CHROME,args=['--no-sandbox']) if os.path.exists(CHROME) else dict(args=['--no-sandbox'])
 SEED=int(sys.argv[1]); TAG=sys.argv[2]; CAPT=sys.argv[3] if len(sys.argv)>3 else 'A'
+async def wfs(pg,sel,timeout=40000):
+    """sel görünene kadar bekler; arada gelen ACARS taleplerini doğru taslakla yanıtlar."""
+    t=0
+    while t<timeout:
+        if (await pg.evaluate(sel[3:])) if sel.startswith('js:') else (await pg.query_selector(sel)): return
+        b=await pg.evaluate("__dd.acBest&&__dd.acBest()")
+        if b:
+            await pg.wait_for_timeout(200); await pg.click(f'[data-act=acx][data-k={b}]'); print('ACARS',b)
+        await pg.wait_for_timeout(250); t+=250
+    raise Exception('timeout '+sel)
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(**LAUNCH)
@@ -61,6 +71,8 @@ async def main():
         for i in range(7): await pg.check(f'[data-in=chk][data-k="{i}"]')
         await pg.click('[data-act=sign]'); await pg.wait_for_timeout(1400)
         await pg.click('[data-act=present]'); await pg.wait_for_timeout(3800)
+        if await pg.query_selector('#mbox [data-act=cdx]'):
+            await pg.screenshot(path=str(OUTD/f'{TAG}_cd.png')); cq=json.loads(await pg.evaluate("JSON.stringify(__dd.cdq())")); k2=await pg.evaluate('__dd.cdBest()') if CAPT=='A' else ('comply' if cq['k']=='unsafe' else 'cost'); print('CD',cq['k'],cq.get('j'),k2); await pg.click(f'#mbox [data-act=cdx][data-k={k2}]'); await pg.wait_for_timeout(1800)
         if await pg.query_selector('#mbox [data-act=capt]'):
             await pg.screenshot(path=str(OUTD/f'{TAG}_capt.png')); print('CAPT dialog'); await pg.click(f'#mbox [data-act=capt][data-k={CAPT}]'); await pg.wait_for_timeout(1800)
         print('released',await pg.evaluate("__dd.S.released"),'rejects',await pg.evaluate("__dd.S.rejects"))
@@ -77,6 +89,8 @@ async def main():
             for k,v in zip(['taxi','cont','frf','extra'],vals): await pg.fill(f'[data-in=fuel][data-k={k}]',str(v))
             await pg.click('[data-act=go][data-i="8"]'); await pg.wait_for_timeout(400)
             await pg.click('[data-act=sign]'); await pg.wait_for_timeout(1400); await pg.click('[data-act=present]'); await pg.wait_for_timeout(3800)
+            if await pg.query_selector('#mbox [data-act=cdx]'):
+                await pg.screenshot(path=str(OUTD/f'{TAG}_cd.png')); cq=json.loads(await pg.evaluate("JSON.stringify(__dd.cdq())")); k2=await pg.evaluate('__dd.cdBest()') if CAPT=='A' else ('comply' if cq['k']=='unsafe' else 'cost'); print('CD',cq['k'],cq.get('j'),k2); await pg.click(f'#mbox [data-act=cdx][data-k={k2}]'); await pg.wait_for_timeout(1800)
             if await pg.query_selector('#mbox [data-act=capt]'): await pg.click(f'#mbox [data-act=capt][data-k={CAPT}]'); await pg.wait_for_timeout(1800)
             print('released2',await pg.evaluate("__dd.S.released"))
             if not await pg.evaluate("__dd.S.released"):
@@ -84,14 +98,14 @@ async def main():
         await pg.click('[data-act=startflight]')
         await pg.click('[data-act=ffspd][data-v="300"]'); await pg.click('[data-act=ffplay]')
         if sc['t']=='lvp':
-            await pg.wait_for_selector('[data-act=d1]',timeout=40000); await pg.click('[data-act=d1][data-k=a]')
-            await pg.wait_for_selector('[data-act=d2alt]',timeout=40000)
+            await wfs(pg,'[data-act=d1]'); await pg.click('[data-act=d1][data-k=a]')
+            await wfs(pg,'[data-act=d2alt]')
             alts=json.loads(await pg.evaluate("JSON.stringify(__dd.SC.alts.map(k=>{const e=__dd.inflight(k);return [k,e.ok,e.margin,__dd.divFuel(k)]}))"))
             good=sorted([a for a in alts if a[1]],key=lambda a:-a[2]); pick=good[0]
             await pg.click(f'[data-act=d2alt][data-k={pick[0]}]'); frf=await pg.evaluate("__dd.S.P.f.frf"); await pg.fill('[data-in=bingo]',str(pick[3]+frf))
-            await pg.click('[data-act=d2ok]'); await pg.wait_for_selector('[data-act=d3]',timeout=40000); await pg.click('[data-act=d3][data-k=hold]')
+            await pg.click('[data-act=d2ok]'); await wfs(pg,'[data-act=d3]'); await pg.click('[data-act=d3][data-k=hold]')
         else:
-            await pg.wait_for_selector('[data-act=emsel]',timeout=40000); await pg.wait_for_timeout(300)
+            await wfs(pg,'[data-act=emsel]'); await pg.wait_for_timeout(300)
             await pg.screenshot(path=str(OUTD/f'{TAG}_em.png'),full_page=True)
             C=json.loads(await pg.evaluate("JSON.stringify(__dd.emc().map(c=>[c.k,c.ok,c.min]))")); print('EMC',C)
             ok=sorted([c for c in C if c[1]],key=lambda c:c[2]); await pg.click(f'[data-act=emsel][data-k={ok[0][0]}]'); await pg.click('[data-act=emok]')
@@ -101,7 +115,7 @@ async def main():
                 if k not in ('pa','sq','climb','mask'): await el.check()
             await pg.screenshot(path=str(OUTD/f'{TAG}_co.png'),full_page=True)
             await pg.click('[data-act=cook]')
-        await pg.wait_for_function("__dd.S.ff.end===true",timeout=60000)
+        await wfs(pg,'js:__dd.S.ff.end===true',60000)
         await pg.screenshot(path=str(OUTD/f'{TAG}_end.png'),full_page=True)
         print('OUT',await pg.evaluate("(()=>{const o=__dd.ffOutcome();return o.land+' '+o.status+' '+o.landFuel})()"),await pg.evaluate("JSON.stringify(__dd.ffScore().I.map(i=>i.t+':'+i.p+'/'+i.max))"))
         await pg.click('[data-act=go][data-i="10"]'); await pg.screenshot(path=str(OUTD/f'{TAG}_deb.png'),full_page=True); print('HFR',await pg.evaluate("JSON.stringify([__dd.S.hfR,__dd.S.lmcChk])"))

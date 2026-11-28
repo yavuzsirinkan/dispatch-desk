@@ -11,7 +11,7 @@ try{const v=JSON.parse(localStorage.getItem(PKEY)||'null');if(v)PR=Object.assign
 acadMigrate();
 try{const v=JSON.parse(localStorage.getItem(MKEY)||'null');if(v&&v.mk){S=Object.assign(blankM(v.mk),v);SC=buildSC(v.mk);}}catch(e){S=null;}
 if(PR.vlev==null)PR.vlev=PR.sound?2:0;const applyVol=()=>{FX.on=PR.vlev>0;FX.setVol(PR.vlev===2?0.38:0.13);};applyVol();
-function buildSC(mk){return mk.kind==='tutorial'?buildTutorial():mk.kind==='real'?rwBuild(mk):hfInit(opsInit(genMission(mk.base,mk.seed,new Date(mk.date))));}
+function buildSC(mk){return cdInit(mk.kind==='tutorial'?buildTutorial():mk.kind==='real'?rwBuild(mk):hfInit(opsInit(genMission(mk.base,mk.seed,new Date(mk.date)))));}
 const save=()=>{try{localStorage.setItem(PKEY,JSON.stringify(PR));localStorage.setItem(MKEY,JSON.stringify(S));}catch(e){}};
 const useHelp=k=>{if(!S.help.includes(k))S.help.push(k);};
 function refillBoard(){const d=new Date().toISOString();while(PR.board.length<3)PR.board.push({kind:'random',seed:Math.floor(Math.random()*1e9),base:PR.base,date:d});}
@@ -34,7 +34,7 @@ const LEARN=[
 `<h3>Öğren · EASA yakıt bileşenleri</h3><ul><li><b>Taxi</b>: Yerel koşullara göre (NOTAM).</li><li><b>Trip</b>: Sistem hesaplar.</li><li><b>Contingency</b>: max(%5 trip, varışta 5 dk bekleme).</li><li><b>Alternate</b>: Sistem hesaplar.</li><li><b>Final reserve</b>: Alternatta 1500 ft'te 30 dk bekleme, kütle ≈ ZFW + FRF.</li><li><b>Extra</b>: Öngörülen gecikmeler ve sapmalar için.</li><li><b>Discretionary</b>: Kaptanın takdiri.</li></ul><p>Block fuel, MEL ile düşmüş olabilecek <b>kullanılabilir yakıt kapasitesini</b> aşamaz.</p>`,
 `<h3>Öğren · Ağırlıklar ve underload</h3><p>ZFW = DOW + payload → MZFW. TOW = ZFW + takeoff fuel → MTOW. LW = TOW − trip → MLW.</p><p><b>Underload</b> = min(MZFW − ZFW, MTOW − TOW, MLW − LW). En küçük farkı veren limit <b>sınırlayan ağırlıktır</b>. Yük eklemek rezerv yakıtları da biraz artırır.</p>`,
 `<h3>Öğren · OFP, imza ve kaptan</h3><p><b>OFP</b>, ekibin uçuşu yürüteceği belgedir. Dispeçer planı imzalar ve kaptana sunar. Kaptan planı inceler: yasal değilse reddeder, kabul ederse imzalar.</p><p>Her red emniyet puanından düşer. Reddedilen planı düzelttikten sonra yeniden imzalaman gerekir.</p><p>Kaptana yazacağın not, DRM'in somut aracıdır: kısa, öncelikli, eyleme dönük.</p>`,
-`<h3>Öğren · Uçuş takibi</h3><p>Release'ten sonra uçuş hızlandırılmış zamanda ilerler. ACARS raporları, meteoroloji güncellemeleri ve ATC bilgileri yazıcıdan düşer. Kritik anlarda simülasyon durur ve senden karar bekler.</p><p class="mono">Bingo = alternate fuel + FRF</p><p class="mono">Bekleme (dk) = (FOB − bingo) ÷ akış (kg/dk)</p><p>Uçuşta alternatlar <b>operasyon minimalarına</b> göre değerlendirilir. Son karar kaptanındır; senin işin doğru bilgiyi doğru zamanda sunmak.</p>`,
+`<h3>Öğren · Uçuş takibi</h3><p>Release'ten sonra uçuş hızlandırılmış zamanda ilerler. ACARS raporları, meteoroloji güncellemeleri ve ATC bilgileri yazıcıdan düşer. Kritik anlarda simülasyon durur ve senden karar bekler.</p><p class="mono">Bingo = alternate fuel + FRF</p><p class="mono">Bekleme (dk) = (FOB − bingo) ÷ akış (kg/dk)</p><p>Uçuşta alternatlar <b>operasyon minimalarına</b> göre değerlendirilir. Son karar kaptanındır; senin işin doğru bilgiyi doğru zamanda sunmak.</p><p>Ekip ve hub kontrol ACARS ile bilgi ya da talep gönderebilir. Doğru uplink taslağını seç ve hızlı yanıtla: gönderdiğin her sayı ekibin kararına girer.</p>`,
 `<h3>Öğren · Debrief</h3><p>Planlama bölümünde her kontrol bir kurala bağlıdır. Uçuş takibi bölümü üç kararını ve sonucu değerlendirir. Görevi tamamladığında sonuç kariyer kaydına işlenir.</p>`];
 const ADV=['Gerçek bir OCC\'de bu uçuş, aynı anda izlenen 15–40 uçuştan biri olurdu. Faz 5\'teki vardiya modu bu iş yükünü simüle edecek.',
 'Birden fazla MEL kaleminin birleşik etkisine dikkat et ve her kalemin süresinin uçuş sonuna kadar geçerli olduğunu doğrula.',
@@ -242,6 +242,7 @@ function presentToCaptain(){const ev=evaluate(S);const crit=ev.C.filter(c=>c.sev
       st.insertAdjacentHTML('beforeend','<div class="stampx no big">REDDEDİLDİ</div>');FX.stamp();animIn(st.querySelector('.stampx'),'stamp');
       $('rres').innerHTML=`<div class="verdict v-bad">Kaptan: "Bu planla kalkamayız."<small>${crit.map(c=>c.title).join(' · ')}</small></div><div style="text-align:right"><button class="btn pri" data-act="close">Planı düzelt</button></div>`;}
     else{const rv=st.parentElement;if(rv)rv.scrollTop=rv.scrollHeight;const rq=captainRequest(ev);
+      if(!(rq&&rq.kind==='fix')&&!S.capt&&cdShow(st))return;
       if(rq&&!S.capt){$('rres').innerHTML=`<div class="capt"><div class="cav">${SC.crew.cap.replace('Kpt. ','').split(' ').map(x=>x[0]).join('')}</div><div><b>${SC.crew.cap}</b><p>“${rq.say}”</p></div></div>
         <div class="opts">${[['A','Kabul et; limitleri kontrol edip planı güncelle'],['B','Reddet; plan yasal olarak yeterli'],['C','Kabul et; olduğu gibi ekle']].map(o=>`<button data-act="capt" data-k="${o[0]}">${o[1]}</button>`).join('')}</div>`;
         animIn($('rres').firstElementChild,'rise');FX.chime();window.__rq=rq;return;}
@@ -414,7 +415,7 @@ function clockHTML(){if(!S)return `<span class="clk"><b id="utc">${new Date().to
   const left=Math.round(SC.std-20-occNow());return `<span class="clk ${left<0?'late':left<10?'warn':''}">OCC <b>${hhmm(occNow())}Z</b> · OFP son ${hhmm(SC.std-20)}Z (${left>=0?left+' dk kaldı':(-left)+' dk gecikme'})</span>`;}
 setInterval(()=>{if(document.visibilityState!=='visible')return;if(S&&PR.mode==='sim'){S.ts[S.step]=(S.ts[S.step]||0)+1;if(!S.released&&SC.kind!=='tutorial')S.clk+=2/60;}
   const c=$('clock');if(c)c.innerHTML=clockHTML();const u2=$('utc2');if(u2)u2.textContent=new Date().toISOString().slice(11,16);if(S&&S.ts[S.step]%5===0)save();},1000);
-const captScore=()=>{const c=S.capt;if(!c)return 100;if(c.choice==='A')return 100;if(c.choice==='C')return 60;return c.kind==='fix'?0:30;};
+const captScore=()=>{if(S.cd)return cdScore();const c=S.capt;if(!c)return 100;if(c.choice==='A')return 100;if(c.choice==='C')return 60;return c.kind==='fix'?0:30;};
 /* ---------- ANA ÇİZİM ---------- */
 function render(){
   document.querySelectorAll('[data-act=mode]').forEach(b=>{b.classList.toggle('on',b.dataset.m===PR.mode);if(b.dataset.m==='sim')b.disabled=!S;});
