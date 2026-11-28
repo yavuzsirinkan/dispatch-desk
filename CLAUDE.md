@@ -20,9 +20,8 @@ Bu dosya, projeye yeni bir oturumda devam eden geliştirici (veya Claude) için 
 
 ## Bekleyen kararlar
 
-- **İngilizce dil seçeneği:** önerildi, kullanıcı henüz karar vermedi. Önerilen zamanlama: yayına hazırlık aşamasında.
-- **README'deki emek ifadesi:** "Claude ile yapay zekâ destekli geliştirildi" satırı eklendi; kullanıcı değiştirmek isterse değiştirilecek.
-- **NOTAM kaynağı:** hangi servisin kullanılacağı araştırılacak (çoğu kayıt istiyor).
+- **NOTAM kaynağı:** kayıt gerektiren servis kabul edildi (28 Kasım 2026); hangi servisin kullanılacağı araştırılacak.
+- İngilizce dil seçeneği en son eklenecek; README'deki Claude ifadesi kalıyor (bkz. KARARLAR).
 
 ## Depo yapısı
 
@@ -59,7 +58,7 @@ Sitenin bir kopyası Claude artifact'i olarak da tutuluyor. Orada canlı veri (M
 Bütün modüller tek bir `<script>` içinde birleştirilir; sıra `build.py` içindeki `ORDER` listesidir. `ui.js` yüklenirken hemen `buildSC()` ve `render()` çalışır.
 
 - `ui.js`'ten **sonra** yüklenen modüllerin üst düzey `const`/`let` değişkenleri bu anda henüz tanımsızdır (temporal dead zone).
-- `buildSC` içinden çağrılan fonksiyonlar (`opsInit`, `hfInit`, `rwBuild`) **function declaration** olmalı ve kendi dosyalarının üst düzey `const`/`let`'lerine dokunmamalıdır.
+- `buildSC` içinden çağrılan fonksiyonlar (`opsInit`, `hfInit`, `cdInit`, `rwBuild`) **function declaration** olmalı ve kendi dosyalarının üst düzey `const`/`let`'lerine dokunmamalıdır.
 - Geç yüklenen modüller ekranı genişletmek için `R[i]`'yi sarmalar ve dosyanın sonunda `render()`'ı yeniden çağırır. Örnekler: `ops.js`, `hf.js`, `navdata.js`.
 - Yeni modül eklerken: `shell.html`'e `/*__ANAHTAR__*/` satırı, `build.py`'deki `ORDER`'a kayıt.
 
@@ -74,13 +73,14 @@ Bütün modüller tek bir `<script>` içinde birleştirilir; sıra `build.py` i�
 
 ## Senaryo ve puanlama zinciri
 
-`genMission` (scen.js) → `opsInit` (ops.js: CTOT / FDP / tankering) → `hfInit` (hf.js: bilişsel tuzak). Gerçek hava görevlerinde araya `rwApply` (realwx.js) girer.
+`genMission` (scen.js) → `opsInit` (ops.js: CTOT / FDP / tankering) → `hfInit` (hf.js: bilişsel tuzak) → `cdInit` (capt.js: görüş ayrılığı ve ACARS). Gerçek hava görevlerinde araya `rwApply` (realwx.js) girer.
 
 - `computePlanSC` (engine.js): trip, rezervler, ağırlıklar, ETA. LMC kütlesi `payloadSC` içinde.
 - `evaluate` (rules.js): mevzuat referanslı kontroller (`crit / warn / info`). Kaptan, `crit` varsa planı reddeder.
 - `refState` / `costOf` (rules.js): verimlilik puanı için referans plan.
 - Toplam puan ağırlıkları `ui.js` → `finish` eyleminde.
 - Uçuş içi senaryolar ve puanı: flight.js (`ffScore`, `ffOutcome`).
+- `capt.js`: kaptanla görüş ayrılığı (`cdInit` → `cdShow` / `cdChoose`, puan `cdScore`) ve uçuştaki ACARS talepleri (`acw`, `acc`, `acf`; `ffEvents`, `fire`, `ffDecHTML`, `ffScore` sarmalanır).
 - `hf.js`: tuzaklar (`alt`, `press`, `auto`, `lmc`). `hfRecord()` ilk sunumda sonucu kaydeder. Debriefte `temHTML()` ve `hfHTML()` gösterilir.
 
 ## Canlı veri
@@ -109,7 +109,7 @@ Her değişiklikten sonra en az şunlar çalıştırılır: `t.js`, `test4.py` 0
 
 ## Yol haritası (Kasım 2026 itibarıyla)
 
-1. **İnsan faktörleri, 2. kısım:** kaptanla anlaşmazlık senaryoları ve ACARS iletişimi.
+1. ~~**İnsan faktörleri, 2. kısım:** kaptanla anlaşmazlık senaryoları ve ACARS iletişimi.~~ Tamamlandı (28 Kasım 2026, `capt.js`).
 2. **Faz 3'ün devamı:**
    - Gerçek NOTAM kaynağı (araştırılacak, çoğu kayıt istiyor)
    - Rota noktalarının gerçek VOR ve hava yollarına bağlanması
@@ -117,12 +117,12 @@ Her değişiklikten sonra en az şunlar çalıştırılır: `t.js`, `test4.py` 0
 3. **Çıktılar:** OFP'nin PDF olarak indirilmesi, SimBrief OFP içe aktarma.
 4. **Vardiya modu:** aynı anda birden fazla uçuş, NASA-TLX, SAGAT soruları, KSS.
 5. **Yayına hazırlık:**
-   - İngilizce dil seçeneği
    - "Eğitim amaçlıdır" uyarısı
    - Mobil kontrol
    - Ziyaretçi istatistiği (Cloudflare Web Analytics)
    - Testlerin CI'da çalışması
    - Kendi alan adı
+   - İngilizce dil seçeneği (kullanıcı kararı: en son eklenecek)
 6. **Paylaşım:** demo video, bir dispeçerin incelemesi, LinkedIn.
 
 ## Bilinen küçük sorunlar
